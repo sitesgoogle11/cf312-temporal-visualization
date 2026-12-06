@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CF312 · Temporal &amp; Time-Series Visualization</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--tx:#1c1d22;--mu:#6a6d78;--ln:#e3e1da;--a:#2a6df4;--b:#e8590c;--g:#2f9e44;--r:#d6336c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--card:#202228;--tx:#ececf1;--mu:#9b9eab;--ln:#33353d;--a:#6d9bff;--b:#ff922b;--g:#51cf66;--r:#f06595;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--card:#202228;--tx:#ececf1;--mu:#9b9eab;--ln:#33353d;--a:#6d9bff;--b:#ff922b;--g:#51cf66;--r:#f06595;color-scheme:dark}
+html{scroll-padding-top:60px;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--ln)}
+nav .in{display:flex;gap:6px;overflow-x:auto;padding:8px 12px}
+nav a{white-space:nowrap;font-size:13px;color:var(--mu);text-decoration:none;padding:4px 10px;border-radius:99px}
+nav a.on{background:var(--a);color:#fff}
+#bar{height:3px;background:var(--a);width:0}
+main{max-width:760px;margin:0 auto;padding:12px 16px 60px}
+header{padding:28px 0 8px}
+.tag{font-size:12px;letter-spacing:.08em;color:var(--a);font-weight:700}
+h1{font-size:30px;line-height:1.15;margin:6px 0}
+h2{font-size:22px;margin:0 0 4px}
+p.sub{color:var(--mu);margin:0 0 12px}
+section{margin-top:34px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+button,.chip{font:inherit;font-size:14px;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 13px;cursor:pointer}
+button.on{background:var(--a);border-color:var(--a);color:#fff}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--a)}
+svg{width:100%;height:auto;display:block;overflow:visible}
+.note{font-size:14px;color:var(--mu)}
+.key{border-left:4px solid var(--b);padding:6px 12px;background:var(--card);border-radius:0 10px 10px 0;margin:12px 0;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fc{cursor:pointer;min-height:96px}
+.fc b{color:var(--a)}
+.fc .bk{display:none;font-size:14px}
+.fc.open .bk{display:block}.fc.open .fr{display:none}
+.opt{display:block;width:100%;text-align:left;border-radius:10px;margin:6px 0}
+.opt.ok{background:var(--g);border-color:var(--g);color:#fff}
+.opt.no{background:var(--r);border-color:var(--r);color:#fff}
+.fb{font-size:14px;margin-top:6px;min-height:1px}
+.big{font-size:22px;font-weight:700}
+input[type=number]{font:inherit;width:90px;padding:5px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--tx)}
+li{margin:4px 0}
+</style></head><body>
+<div id="bar"></div>
+<nav><div class="in" id="nav"></div></nav>
+<main>
+<header>
+<div class="tag">CF312 · LECTURE 8 · WEEK 9</div>
+<h1>Temporal &amp; Time-Series Visualization</h1>
+<p class="sub">From ordered observations to interpretable temporal evidence. Learn by touching the charts: every section has something to drag, toggle or answer.</p>
+<div class="key">Core idea: time carries order, spacing, and often repeated structure. A good chart must preserve all three.</div>
+<div class="card"><b>Learning outcomes</b><ul><li>Recognize temporal data structures and pick the right visual form</li><li>Tell trend, seasonality, cycles and irregular variation apart</li><li>Resample and smooth without confusing summaries with observations</li><li>Handle gaps, multiple series and events responsibly</li></ul></div>
+</header>
+
+<section id="s1"><h2>1 · Time is an analytical dimension</h2><p class="sub">Tap a card to flip it.</p>
+<div class="grid" id="structs"></div>
+<div class="card"><b>Represent dates as dates.</b> Parse timestamps into datetime objects, check timezone and missing values, sort chronologically, and use a date-aware axis. Never sort dates alphabetically: the sequence is part of the data.</div>
+<div class="card"><b>Don’t turn time into categories.</b> A categorical axis makes unequal gaps look equal and hides missing periods.
+<div class="row"><button class="on" data-ax="0">True date axis</button><button data-ax="1">Categorical axis</button></div>
+<svg id="axs" viewBox="0 0 640 110"></svg><div class="note" id="axn"></div></div>
+</section>
+
+<section id="s2"><h2>2 · Trend, seasonality, cycles, noise</h2><p class="sub">One series can contain several components. Toggle them to rebuild the signal.</p>
+<div class="card"><div class="row" id="comp"></div><svg id="c1" viewBox="0 0 640 220"></svg>
+<div class="note" id="compn"></div></div>
+<div class="grid" id="pat"></div>
+<div class="key">Not every wiggle deserves a narrative. Use context and external evidence before assigning causes.</div>
+</section>
+
+<section id="s3"><h2>3 · Granularity &amp; resampling</h2><p class="sub">Aggregation changes the question being asked.</p>
+<div class="card"><div class="row"><span class="note">Frequency:</span><span id="fr"></span></div><div class="row"><span class="note">Rule:</span><span id="ag"></span></div>
+<svg id="c2" viewBox="0 0 640 220"></svg><div class="note" id="c2n"></div></div>
+<div class="note">Daily = operational variability · Weekly = medium-term rhythm · Monthly = strategic direction. Downsampling needs an aggregation rule (sum, mean, median, count).</div>
+</section>
+
+<section id="s4"><h2>4 · Smoothing is a trade-off</h2><p class="sub">Drag the window. Watch the spike on day 90 get delayed and flattened.</p>
+<div class="card"><div class="row"><span>Window: <b id="wv">7</b> days</span><input type="range" id="win" min="1" max="45" value="7"></div>
+<svg id="c3" viewBox="0 0 640 220"></svg>
+<div class="note"><span style="color:var(--mu)">■</span> raw observations &nbsp; <span style="color:var(--a)">■</span> rolling mean</div>
+<div class="note" id="c3n"></div></div>
+<div class="card"><code>rolling(7).mean()</code> uses seven <i>rows</i>; <code>rolling("14D").mean()</code> uses a 14-day <i>time window</i>. Always plot raw first, summarize second, and never present the smoothed line as the observed data.</div>
+</section>
+
+<section id="s5"><h2>5 · Missing data: gap ≠ zero</h2><p class="sub">Days 70–95 were never recorded. Choose how to draw them.</p>
+<div class="card"><div class="row" id="gm"></div><svg id="c4" viewBox="0 0 640 200"></svg><div class="note" id="c4n"></div></div>
+</section>
+
+<section id="s6"><h2>6 · Rates of change need context</h2>
+<div class="card"><div class="row">Before <input type="number" id="x0" value="2"> After <input type="number" id="x1" value="4"></div>
+<div class="row"><button data-p="2,4">2 → 4</button><button data-p="200,210">200 → 210</button><button data-p="40,60">rate 40% → 60%</button></div>
+<div>Absolute change: <span class="big" id="ab"></span></div><div>Percent change: <span class="big" id="pc"></span></div><div class="note" id="pn"></div></div>
+<div class="note">Abs: x<sub>t</sub> − x<sub>t−1</sub> · Percent: (x<sub>t</sub> / x<sub>t−1</sub> − 1) × 100. Distinguish percent change from percentage points.</div>
+</section>
+
+<section id="s7"><h2>7 · Many series &amp; events</h2>
+<div class="card"><div class="row"><button class="on" data-m="0">Spaghetti (8 lines)</button><button data-m="1">Highlight one</button><button data-m="2">Indexed to 100</button></div>
+<svg id="c5" viewBox="0 0 640 220"></svg><div class="note" id="c5n"></div></div>
+<div class="card"><b>Annotate meaningfully.</b> Campaigns, outages and launches can be marked, but coincidence in time supports investigation, not automatic causality. Dual axes can make unrelated series appear to move together; prefer indexed or aligned panels.</div>
+</section>
+
+<section id="s8"><h2>8 · Honest temporal storytelling</h2><p class="sub">Tick every rule you follow.</p>
+<div class="card" id="rules"></div></section>
+
+
+<section id="s10"><h2>9 · Lab 8 &amp; take-home</h2>
+<div class="card"><ol><li>Parse dates → validate coverage</li><li>Plot raw signal → resample</li><li>Add rolling mean → compare regions</li><li>Profile weekdays → annotate campaign</li><li>Interpret association without claiming causality</li></ol></div>
+<div class="key">Raw signal first, transformation second, interpretation third.</div>
+<p class="note">References: pandas docs (time series, resample, rolling) · Matplotlib date plotting · Hyndman &amp; Athanasopoulos, <i>Forecasting: Principles and Practice</i>.</p></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),E=(t,h,c)=>{const e=document.createElement(t);e.innerHTML=h||'';if(c)e.className=c;return e};
+let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647-.5};
+const N=180,tr=[],se=[],no=[];for(let i=0;i<N;i++){tr.push(100+.35*i);se.push(10*Math.sin(2*Math.PI*i/7));no.push(rnd()*14)}
+const raw=tr.map((t,i)=>t+se[i]+no[i]);
+// nav
+const secs=[['s1','Structure'],['s2','Patterns'],['s3','Resample'],['s4','Smoothing'],['s5','Gaps'],['s6','Change'],['s7','Many series'],['s8','Honesty'],['s10','Lab']];
+secs.forEach(([id,t])=>{const a=E('a',t);a.href='#'+id;a.dataset.id=id;$('#nav').appendChild(a)});
+addEventListener('scroll',()=>{const h=document.documentElement;$('#bar').style.width=(scrollY/(h.scrollHeight-innerHeight)*100)+'%';let cur='s1';secs.forEach(([id])=>{if($('#'+id).getBoundingClientRect().top<120)cur=id});document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.id===cur))});
+// chart helper
+function draw(svg,layers,o){o=o||{};const W=640,H=o.h||220,p=28;let all=[];layers.forEach(l=>all.push(...l.d.filter(v=>v!=null)));
+const mn=o.min!=null?o.min:Math.min(...all),mx=o.max!=null?o.max:Math.max(...all),n=o.n||layers[0].d.length;
+const X=i=>p+(W-p-6)*i/(n-1),Y=v=>H-p-(H-p-8)*(v-mn)/(mx-mn||1);let s='';
+for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4,y=Y(v);s+=`<line x1="${p}" x2="${W-6}" y1="${y}" y2="${y}" style="stroke:var(--ln)"/><text x="${p-4}" y="${y+4}" font-size="10" text-anchor="end" style="fill:var(--mu)">${Math.round(v)}</text>`}
+(o.xl||[]).forEach(([i,t])=>s+=`<text x="${X(i)}" y="${H-8}" font-size="10" text-anchor="middle" style="fill:var(--mu)">${t}</text>`);
+layers.forEach(l=>{if(l.bars){const bw=(W-p)/n*.7;l.d.forEach((v,i)=>{s+=`<rect x="${X(i)-bw/2}" y="${Y(v)}" width="${bw}" height="${Math.max(0,Y(mn)-Y(v))}" style="fill:${l.c}" opacity=".8"/>`});return}
+let d='',pen=false;l.d.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});
+s+=`<path d="${d}" fill="none" style="stroke:${l.c}" stroke-width="${l.w||2}" opacity="${l.o||1}" ${l.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`;
+if(l.pts)l.d.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="2.5" style="fill:${l.c}"/>`})});
+(o.extra||'').length&&(s+=o.extra(X,Y));svg.innerHTML=s}
+const tog=(box,items,cur,cb)=>{box.innerHTML='';items.forEach(([k,t])=>{const b=E('button',t);b.className=k==cur?'on':'';b.onclick=()=>{cb(k);[...box.children].forEach(x=>x.classList.remove('on'));b.classList.add('on')};box.appendChild(b)})};
+// 1 structures
+[['Regular series','One value at consistent intervals (daily sales).','A line chart works naturally.'],['Irregular events','Observations occur when events happen (support tickets).','Use points or step plots; keep true spacing.'],['Intervals','Each record has a start and an end (a campaign).','Use bars or shaded spans.'],['Multiple series','Several entities measured through time.','Needs shared axes, labels, small multiples.']].forEach(([t,a,b])=>{const c=E('div',`<div class="fr"><b>${t}</b><div class="note">tap to flip</div></div><div class="bk"><b>${t}</b><br>${a}<br><i>${b}</i></div>`,'card fc');c.onclick=()=>c.classList.toggle('open');$('#structs').appendChild(c)});
+// axis demo
+const dts=[0,1,2,3,10,11,12,20];function axd(m){const v=[3,4,5,5.5,9,9.5,9.8,12];let s='';const pos=i=>m?40+i*(560/7):40+dts[i]*(560/20);s+=`<line x1="30" x2="610" y1="85" y2="85" style="stroke:var(--mu)"/>`;let d='';v.forEach((y,i)=>{d+=(i?'L':'M')+pos(i)+' '+(80-y*5.5)});s+=`<path d="${d}" fill="none" style="stroke:var(--a)" stroke-width="2"/>`;v.forEach((y,i)=>s+=`<circle cx="${pos(i)}" cy="${80-y*5.5}" r="3.5" style="fill:var(--a)"/><text x="${pos(i)}" y="102" font-size="10" text-anchor="middle" style="fill:var(--mu)">d${dts[i]}</text>`);$('#axs').innerHTML=s;$('#axn').textContent=m?'Categorical: the 7-day gap between d12 and d20 looks the same as a 1-day gap. Misleading.':'True date axis: the gaps (d3→d10, d12→d20) are visible. Spacing carries meaning.'}
+document.querySelectorAll('[data-ax]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-ax]').forEach(x=>x.classList.remove('on'));b.classList.add('on');axd(+b.dataset.ax)});axd(0);
+// 2 components
+const on={t:1,s:1,n:1};const cm=[['t','Trend','--a'],['s','Seasonality','--b'],['n','Irregular','--g']];
+cm.forEach(([k,t,c])=>{const b=E('button',t);b.className='on';b.onclick=()=>{on[k]=!on[k];b.classList.toggle('on',on[k]);rc()};$('#comp').appendChild(b)});
+const cn={t:'Trend: the long-term direction.',s:'Seasonality: a repeat at a known calendar frequency (weekly here).',n:'Irregular: noise and one-off shocks.'};
+function rc(){const d=raw.map((_,i)=>(on.t?tr[i]:100)+(on.s?se[i]:0)+(on.n?no[i]:0));draw($('#c1'),[{d,c:'var(--a)',w:1.8}],{min:80,max:175,xl:[[0,'d0'],[90,'d90'],[179,'d179']]});$('#compn').textContent=Object.keys(on).filter(k=>on[k]).map(k=>cn[k]).join(' ')||'Flat line: nothing left.'}rc();
+[['Trend','Long-term direction; can coexist with strong short-term swings.'],['Seasonality','Repeats at a fixed calendar frequency: daily, weekly, annual.'],['Cycles','Recurring rises and falls with no fixed calendar period.'],['Irregular','Noise and shocks. Resist explaining each peak.']].forEach(([t,b])=>{const c=E('div',`<div class="fr"><b>${t}</b><div class="note">tap</div></div><div class="bk">${b}</div>`,'card fc');c.onclick=()=>c.classList.toggle('open');$('#pat').appendChild(c)});
+// 3 resample
+let fq=1,ag='mean';const grp=(a,k,f)=>{const o=[];for(let i=0;i<a.length;i+=k){const g=a.slice(i,i+k);o.push(f==='sum'?g.reduce((x,y)=>x+y,0):g.reduce((x,y)=>x+y,0)/g.length)}return o};
+function r2(){const d=grp(raw,fq,ag);const mx=Math.max(...d),mn=Math.min(...d);draw($('#c2'),[{d,c:'var(--a)',bars:fq>1,w:2}],{min:fq>1&&ag==='mean'?Math.min(mn,100)-10:0,max:mx*1.05});$('#c2n').textContent=`${d.length} points. `+(fq==1?'Daily keeps the weekly wiggle (detail, but noise).':fq==7?'Weekly hides the within-week rhythm and shows the medium-term rise.':'Monthly shows only strategic direction; short events vanish.')+(ag==='sum'&&fq>1?' Sums depend on period length and are not comparable to daily values.':'')}
+tog($('#fr'),[[1,'Daily'],[7,'Weekly'],[30,'Monthly']],1,k=>{fq=+k;r2()});tog($('#ag'),[['mean','Mean'],['sum','Sum']],'mean',k=>{ag=k;r2()});r2();
+// 4 smoothing
+const sp=raw.map((v,i)=>v+(i==90?60:0));
+function r3(){const w=+$('#win').value;$('#wv').textContent=w;const m=sp.map((_,i)=>{if(i<w-1)return null;let s=0;for(let j=i-w+1;j<=i;j++)s+=sp[j];return s/w});draw($('#c3'),[{d:sp,c:'var(--mu)',w:1,o:.8},{d:m,c:'var(--a)',w:2.6}],{min:80,max:260,xl:[[0,'d0'],[90,'d90'],[179,'d179']]});$('#c3n').textContent=w==1?'Window 1 = raw data. Noise and the spike are fully visible.':w<10?'Short window: still noisy, spike is clear but dampened.':'Long window: smooth trend, but the spike is spread out and arrives late. A smoother answers “what is the local average?”, not “what happened each day?”.'}
+$('#win').oninput=r3;r3();
+// 5 gaps
+const gp=raw.map((v,i)=>i>=70&&i<=95?null:v);let gmode='gap';
+function r4(){const d=gp.map((v,i)=>v==null&&gmode==='zero'?0:v);let l=[{d,c:'var(--a)',w:2}];let ex;
+if(gmode==='conn'){const a=gp[69],b=gp[96];l=[{d:gp.map((v,i)=>i<=69||i>=96?v:null),c:'var(--a)',w:2},{d:gp.map((v,i)=>i==69?a:i==96?b:i>69&&i<96?(a+(b-a)*(i-69)/27):null),c:'var(--r)',w:2,dash:1}]}
+if(gmode==='gap')ex=(X,Y)=>`<rect x="${X(70)}" y="8" width="${X(95)-X(70)}" height="${Y(0)-8}" style="fill:var(--mu)" opacity=".15"/><text x="${X(82)}" y="30" font-size="11" text-anchor="middle" style="fill:var(--mu)">no data</text>`;
+draw($('#c4'),l,{min:0,max:180,h:200,extra:ex});$('#c4n').textContent={gap:'Honest: the line breaks. The reader sees that the value is unknown.',conn:'Risky: the dashed line invents evidence that does not exist.',zero:'Wrong: zero is a measured value. This falsely says sales crashed to zero.'}[gmode]}
+tog($('#gm'),[['gap','Show the gap'],['conn','Connect across'],['zero','Fill with zero']],'gap',k=>{gmode=k;r4()});r4();
+// 6 change
+function r6(){const a=+$('#x0').value,b=+$('#x1').value;$('#ab').textContent=(b-a>0?'+':'')+(b-a).toFixed(1);$('#pc').textContent=a? ((b/a-1)*100>0?'+':'')+((b/a-1)*100).toFixed(1)+'%':'n/a (baseline 0)';$('#pn').textContent=a&&Math.abs(a)<5?'Small baseline: a large % from a tiny base. Show the level alongside.':'Check whether the values are rates: then the change is in percentage points, not percent.'}
+['#x0','#x1'].forEach(s=>$(s).oninput=r6);document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const[p,q]=b.dataset.p.split(',');$('#x0').value=p;$('#x1').value=q;r6();if(b.textContent.includes('rate'))$('#pn').textContent='Rate 40% → 60%: that is +20 percentage points, but +50% relative change. Say which one you mean.'});r6();
+// 7 multi series
+const ms=[];for(let k=0;k<8;k++){let v=[],x=20+k*25*(k%2?1:.6);for(let i=0;i<60;i++){x+=rnd()*8+.3*(k%3);v.push(x)}ms.push(v)}
+const cols=['--a','--b','--g','--r','--mu','--a','--b','--g'];let mm=0;
+function r5(){let L=ms.map((d,k)=>({d:mm==2?d.map(v=>v/d[0]*100):d,c:`var(${cols[k]})`,w:mm==1?(k==2?3:1):1.6,o:mm==1&&k!=2?.25:.9}));const all=L.flatMap(l=>l.d);draw($('#c5'),L,{min:Math.min(...all),max:Math.max(...all),extra:(X,Y)=>`<line x1="${X(30)}" x2="${X(30)}" y1="8" y2="${Y(Math.min(...all))}" style="stroke:var(--r)" stroke-dasharray="4 3"/><text x="${X(30)+4}" y="20" font-size="11" style="fill:var(--r)">campaign</text>`});$('#c5n').textContent=['Occlusion and colour overload: hard to trace any one line. Use filtering, highlighting, small multiples or aggregation.','Highlighting one series restores traceability and keeps the others as context.','Indexed to 100 at day 0: compare growth, not size. Always label the transformation.'][mm]}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on'));b.classList.add('on');mm=+b.dataset.m;r5()});r5();
+// 8 rules
+['Do not cherry-pick the start date to exaggerate a trend','Do not hide gaps or anomalies','State smoothing and aggregation choices','Separate observation from explanation','Show raw data before any summary'].forEach(t=>{const l=E('label',`<input type="checkbox"> ${t}`);l.style.display='block';l.style.margin='6px 0';$('#rules').appendChild(l)});
+</script></body></html>
